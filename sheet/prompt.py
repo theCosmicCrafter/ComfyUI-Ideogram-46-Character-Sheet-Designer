@@ -10,6 +10,7 @@ from .view_catalog_13 import VIEW_DETAILS, EXPRESSION_DESCRIPTIONS, BODY_IDS, CL
 FORMATS = ('Instruction JSON', 'BBOX JSON', 'Natural language')
 MODES = ('Single pass', 'Grouped', 'Individual', 'Auto')
 LAYOUT_CONTROLS = ('Follow generation', 'Auto', 'Manual')
+MAX_ASPECT = 6
 DEFAULTS = {key: detail for key, (_, detail) in VIEW_DETAILS.items()}
 DEFAULTS.update(
     clothing_front='Lay out the complete outfit flat, seen from the front, neckline through hem. Garments only, without a wearer.',
@@ -65,10 +66,17 @@ def region_size(rect):
         raise StateValidationError('Increase the sheet size to fit all views.', 'ideogram_size')
     scale = max(1, 256/min(w,h))
     a, b = [ceil(side*scale/32)*32 for side in (w,h)]
-    a, b = max(a, ceil(b/192)*32), max(b, ceil(a/192)*32)
+    a, b = max(a, ceil(b/(32*MAX_ASPECT))*32), max(b, ceil(a/(32*MAX_ASPECT))*32)
     if a*b > 4096**2 or max(a,b) > 8192:
         raise StateValidationError('Reduce the output size or use Single pass.', 'ideogram_size')
     return a,b
+
+
+def guide_canvas(rect):
+    """Minimum canvas for the internal crop, before reference scaling and grid alignment."""
+    x, y, right, bottom = rect
+    w, h = right - x, bottom - y
+    return [max(w, ceil(h / MAX_ASPECT)), max(h, ceil(w / MAX_ASPECT))]
 
 
 def _position(panel, rect, panels):
@@ -298,8 +306,11 @@ def compile_sheet(state_json, *, prompt_format=FORMATS[0], generation=MODES[0], 
         caption, records = _caption((rect, panels), state, selected, defaults, kwargs.get('style','none'), prompt_format, sided)
         lines.update(records)
         w,h = region_size(rect)
-        jobs.append(dict(rect=rect, width=w, height=h, views=[p['id'] for p in panels],
-                         reference_plan=selected, prompt=caption))
+        job = dict(rect=rect, width=w, height=h, views=[p['id'] for p in panels],
+                   reference_plan=selected, prompt=caption)
+        if result['guide_enabled']:
+            job['guide_canvas'] = guide_canvas(rect)
+        jobs.append(job)
     for panel in result['layout']['panels']:
         panel['content'] = lines[panel['id']]
     result.update(reference_plan=jobs[0]['reference_plan'] if len(jobs)==1 else refs, default_view_prompts=defaults, jobs=jobs,

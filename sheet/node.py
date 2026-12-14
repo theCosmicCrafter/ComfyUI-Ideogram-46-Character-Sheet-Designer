@@ -3,7 +3,7 @@ import math
 
 from .guide_13 import render_reference13_guide
 from .layout import STYLE_PROMPTS, EXTRA_INPUTS
-from .prompt import FORMATS, MODES, LAYOUT_CONTROLS, compile_sheet
+from .prompt import FORMATS, MODES, LAYOUT_CONTROLS, MAX_ASPECT, compile_sheet
 from .state_13 import DEFAULT_STATE, serialize_reference13_state
 
 DEFAULT = serialize_reference13_state({**DEFAULT_STATE, 'clothing_mode':'garment', 'resolution_profile':'current'})
@@ -11,19 +11,31 @@ MAX_REF_TOKENS = 20480
 
 
 def reference_size(w, h, cap):
-    if min(w,h) <= 0 or max(w,h) > 6*min(w,h):
+    if min(w,h) <= 0 or max(w,h) > MAX_ASPECT*min(w,h):
         raise ValueError('Use a reference image with an aspect ratio between 1:6 and 6:1.')
     # Keep aspect, avoid upscaling except for the model minimum. Grid units are tokens.
     scale = min(1, 8192/max(w,h), math.sqrt(cap*1024/(w*h)))
     scale = max(scale, 256/min(w,h))
     a,b = max(8,round(w*scale/32)), max(8,round(h*scale/32))
-    a,b = min(a,6*b), min(b,6*a)
+    a,b = min(a,MAX_ASPECT*b), min(b,MAX_ASPECT*a)
     while a*b > cap:
         if a>=b:
             a -= 1
         else:
             b -= 1
     return a*32,b*32
+
+
+def _guide_crop(guide, job, size):
+    from PIL import Image, ImageOps
+
+    crop = guide.crop(job['rect'])
+    if crop.size != tuple(job['guide_canvas']):
+        # Fit the original crop directly onto the final grid, with centered white margins.
+        return ImageOps.pad(crop, size, method=Image.Resampling.LANCZOS, color='white')
+    if crop.size != size:
+        return crop.resize(size, Image.Resampling.LANCZOS)
+    return crop
 
 
 def _check_tokens(clip, prompt):
@@ -102,17 +114,23 @@ class Ideogram46CharacterSheetDesigner:
             refs[name] = (loader_or_value(name,'LoadImage',image),w,h)
 
         # A shared reference is encoded once regardless of the number of samplers.
-        sizes = {name:reference_size(w,h,cap) for name,(_,w,h) in refs.items()}
-        def cost(job):
-            x,y,r,b = job['rect']
+        def plan_sizes(limit):
+            sizes = {name: reference_size(w, h, limit) for name, (_, w, h) in refs.items()}
+            guides = [reference_size(*job['guide_canvas'], limit) for job in result['jobs']] if use_layout_image else []
+            return sizes, guides
+
+        sizes, guide_sizes = plan_sizes(cap)
+
+        def cost(index, job):
             dims = dict(sizes)
             if use_layout_image:
-                dims['layout_image'] = reference_size(r-x,b-y,cap)
-            return sum(math.prod(dims[ref['source']])//1024 for ref in job['reference_plan'])
-        total = max(cost(job) for job in result['jobs'])
+                dims['layout_image'] = guide_sizes[index]
+            return sum(math.prod(dims[ref['source']]) // 1024 for ref in job['reference_plan'])
+
+        total = max(cost(i, job) for i, job in enumerate(result['jobs']))
         if total > MAX_REF_TOKENS:
             cap = MAX_REF_TOKENS//max(len(job['reference_plan']) for job in result['jobs'])
-            sizes = {name:reference_size(w,h,cap) for name,(_,w,h) in refs.items()}
+            sizes, guide_sizes = plan_sizes(cap)
 
         def encode(pixels,w,h,size):
             if (w,h) != size:
@@ -129,11 +147,7 @@ class Ideogram46CharacterSheetDesigner:
             w,h = job['width'],job['height']
             positive = op('CLIPTextEncode', clip=clip_input, text=job['prompt'])
             if guide is not None:
-                crop = guide.crop((x,y,r,b))
-                size = reference_size(*crop.size,cap)
-                if crop.size != size:
-                    from PIL import Image
-                    crop = crop.resize(size, Image.Resampling.LANCZOS)
+                crop = _guide_crop(guide, job, guide_sizes[index])
                 pixels = torch.from_numpy(np.asarray(crop,dtype=np.float32)/255.0).unsqueeze(0)
                 latents['layout_image'] = op('VAEEncode', pixels=pixels, vae=vae)
             for ref in job['reference_plan']:
