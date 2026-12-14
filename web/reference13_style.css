@@ -1,0 +1,96 @@
+@import url('./style.css');
+.ig46sheet-reference13 { min-width: 700px; font-size: 16px; }
+.ig46sheet-reference13 .ig46sheet-card-label { font-size: 14px; line-height: 18px; }
+.ig46sheet-reference13 .ig46sheet-card-figure { height: 76px; }
+.ig46sheet-reference13 .ig46sheet-card-row { grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); }
+.ig46sheet-reference13 .ig46sheet-cards { gap: 6px; }
+.ig46sheet-reference13 .ig46sheet-body-row { grid-template-columns: repeat(7, minmax(0, 1fr)); margin-bottom: 0; }
+.ig46sheet-choice-clothing-group { grid-column: 4 / span 2; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.ig46sheet-choice-clothing-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ig46sheet-choice-choices { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px 8px; font-size: 13px; }
+.ig46sheet-choice-choice { min-width: 0; }
+.ig46sheet-choice-choice label { display: block; color: #bdcbd9; margin-bottom: 2px; }
+.ig46sheet-choice-choice .ig46sheet-select { height: 32px; font-size: 13px; padding: 3px 5px; }
+.ig46sheet-choice-choice[data-choice-group=clothing_type] { grid-column: 4 / span 2; }
+.ig46sheet-choice-choice[data-choice-group=hand_state] { grid-column: 6; }
+.ig46sheet-choice-choice[data-choice-group=footwear_state] { grid-column: 7; }
+.ig46sheet-choice-choice-hint { color: #bdcbd9; font-size: 12px; }
+.ig46sheet-reference13 .ig46sheet-sheet > .ig46sheet-panel { background: transparent; }
+@container (max-width: 760px) {
+  .ig46sheet-reference13 .ig46sheet-card-row { grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); }
+  .ig46sheet-reference13 .ig46sheet-body-row { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+}
+
+.ig46sheet-reference13 .ig46sheet-node-version { flex: none; color: #83d7c6; font-size: 12px; white-space: nowrap; }
+.ig46sheet-reference13 .ig46sheet-intro > span:nth-child(2) { margin-right: auto; }
+.ig46sheet-v13 { min-height: 790px; gap: 6px; }
+.ig46sheet-v13 .ig46sheet-choice-choices { gap: 4px 8px; font-size: 12px; }
+.ig46sheet-v13 .ig46sheet-choice-choices .ig46sheet-preset-row { grid-column: 1 / span 3; flex-direction: column; align-items: stretch; gap: 2px; min-width: 0; }
+.ig46sheet-v13 .ig46sheet-choice-choices label { font-size: 12px; line-height: 16px; color: #bdcbd9; }
+.ig46sheet-v13 .ig46sheet-choice-choices select { flex: 0 0 30px; height: 30px; font-size: 13px; padding: 3px 5px; }
+.ig46sheet-v13 .ig46sheet-controls { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: end; gap: 8px; padding: 6px; }
+.ig46sheet-v13 .ig46sheet-mode-row { flex-direction: column; align-items: stretch; align-self: end; gap: 3px; }
+.ig46sheet-v13 .ig46sheet-mode-group { height: 32px; }
+.ig46sheet-v13 .ig46sheet-number-row { display: grid; grid-template-columns: minmax(90px, 112px) repeat(2, minmax(64px, 80px)); gap: 6px; }
+.ig46sheet-v13 .ig46sheet-resolution-row { grid-template-columns: minmax(100px, 128px) minmax(86px, 112px) repeat(2, minmax(58px, 80px)) minmax(158px, 1fr); }
+.ig46sheet-v13 .ig46sheet-expression-row:not(.ig46sheet-resolution-row) { grid-template-columns: minmax(90px, 112px) repeat(2, minmax(64px, 80px)) minmax(158px, 1fr); }
+.ig46sheet-v13 .ig46sheet-number-field { min-width: 0; }
+.ig46sheet-v13 .ig46sheet-number-field label, .ig46sheet-v13 .ig46sheet-field-title { font-size: 13px; }
+.ig46sheet-v13 .ig46sheet-input-line input, .ig46sheet-v13 .ig46sheet-input-line select { height: 32px; padding: 3px 6px; font-size: 14px; }
+.ig46sheet-v13 .ig46sheet-image-controls { align-items: start; }
+.ig46sheet-v13 .ig46sheet-image-controls .ig46sheet-mode-row { align-self: start; gap: 4px; }
+.ig46sheet-image-controls .ig46sheet-field-title, .ig46sheet-image-controls .ig46sheet-number-field label { line-height: 18px; }
+.ig46sheet-image-controls .ig46sheet-mode { min-height: 0; padding-block: 0; }
+.ig46sheet-image-controls .ig46sheet-input-line > select { flex: none; }
+.ig46sheet-designer .ig46sheet-expression-toggle {
+  align-self: end; justify-self: end; display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; width: 100%; max-width: 300px; height: 42px; padding: 0 8px; text-align: left;
+  border: 1px solid #687e92; border-radius: 6px; background: #26313e; font-size: 15px; font-weight: 600;
+}
+.ig46sheet-designer .ig46sheet-expression-toggle[aria-pressed=true] { background: #486961; color: #f0fff9; }
+.ig46sheet-expression-caption {
+  display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; line-height: 18px;
+}
+.ig46sheet-expression-summary { font-size: 12px; font-weight: 400; white-space: nowrap; }
+.ig46sheet-expression-state { flex: none; min-width: 3ch; font-size: 12px; font-weight: 700; text-align: center; }
+.ig46sheet-panel.ig46sheet-expression-panel {
+  container-type: size; display: flex; flex-direction: column; justify-content: center; align-items: center;
+}
+.ig46sheet-panel.ig46sheet-expression-panel svg {
+  width: 78%; height: 65%; fill: none; stroke: #a2a9ae; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+}
+.ig46sheet-expression-name { color: #444e55; font-size: min(12cqw, 17cqh, 16px); line-height: 1.2; white-space: normal; text-align: center; max-width: 100%; overflow-wrap: anywhere; }
+.ig46sheet-v13 .ig46sheet-metrics { flex-wrap: nowrap; min-height: 24px; }
+.ig46sheet-v13 .ig46sheet-dimensions { font-size: 18px; white-space: nowrap; }
+.ig46sheet-v13 .ig46sheet-pixels { flex: 1 1 auto; order: 0; }
+.ig46sheet-v13 .ig46sheet-pixels, .ig46sheet-v13 .ig46sheet-status { font-size: 12px; }
+.ig46sheet-v13 .ig46sheet-status { margin-left: auto; white-space: nowrap; }
+.ig46sheet-v13 .ig46sheet-experimental { display: none; }
+.ig46sheet-v13-settings { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid #586f81; border-radius: 8px; background: #1c2630; }
+.ig46sheet-traits fieldset { display:grid; grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto; align-items:end; gap:8px; min-width:0; border:1px solid #586f81; border-radius:6px; padding:10px; margin:8px 0; }
+.ig46sheet-traits label {display:grid; gap:4px; min-width:0}
+.ig46sheet-traits input[type=text], .ig46sheet-traits select {width:100%; min-width:0; box-sizing:border-box}
+.ig46sheet-traits input[type=checkbox] {width:18px; height:18px}
+.ig46sheet-traits label:nth-child(5) {grid-column:1/-1}
+.ig46sheet-traits label:nth-child(6) {grid-column:1/3}
+.ig46sheet-traits label:nth-child(7) {grid-column:3/5}
+.ig46sheet-view-prompts details { min-width: 0; }
+.ig46sheet-view-prompts summary { display: flex; justify-content: space-between; cursor: pointer; padding: 10px; border: 1px solid #586f81; border-radius: 6px; margin-bottom: 8px; font-weight: 600; }
+.ig46sheet-view-prompts summary::after { content: '+'; }
+.ig46sheet-view-prompts details[open] > summary::after { content: '−'; }
+.ig46sheet-view-prompts textarea { box-sizing: border-box; width: 100%; }
+.ig46sheet-prompt-picker { min-width: 0; border: 0; margin: 0 0 8px; padding: 0; }
+.ig46sheet-prompt-picker legend { padding: 0 0 5px; color: var(--ig46sheet-text); font-size: 14px; font-weight: 600; }
+.ig46sheet-prompt-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(144px, 100%), 1fr)); gap: 4px; }
+.ig46sheet-prompt-expressions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ig46sheet-prompt-choice {
+  display: flex; align-items: center; gap: 6px; box-sizing: border-box; min-height: 40px; padding: 4px 8px;
+  border: 1px solid #586f81; border-radius: 5px; background: #26313e; cursor: pointer;
+  font-size: 14px; line-height: 1.25; overflow-wrap: anywhere;
+}
+.ig46sheet-prompt-choice:hover, .ig46sheet-prompt-choice:focus-within { border-color: var(--ig46sheet-accent); }
+.ig46sheet-prompt-choice:has(input:checked) { border-color: var(--ig46sheet-accent); background: #304d47; }
+.ig46sheet-prompt-choice input { flex: none; width: 15px; height: 15px; margin: 0; accent-color: var(--ig46sheet-accent); }
+.ig46sheet-prompt-choice .ig46sheet-artwork { flex: none; width: 28px; height: 28px; }
+.ig46sheet-prompt-choice > svg { flex: none; width: 28px; height: 28px; fill: none; stroke: #c5d4da; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+.ig46sheet-view-prompts pre { max-height: 360px; overflow: auto; }

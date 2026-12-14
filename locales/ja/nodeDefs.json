@@ -1,0 +1,19 @@
+{
+  "Ideogram46CharacterSheetDesigner": {
+    "description": "Ideogram 4.6 Devでキャラクターシートを作成します。Qwen3-VL 8Bをideogram4で読み込み、FLUX.2 VAEを接続してください。",
+    "inputs": {
+      "character_image": {"name":"キャラクター画像"},
+      "reference_image_1": {"name":"追加参照1"},
+      "reference_image_2": {"name":"追加参照2"},
+      "reference_image_3": {"name":"追加参照3"},
+      "layout_control": {"name":"配置画像の制御","tooltip":"Follow generation は生成方式が Auto のときだけ自動判定します。Auto は常に自動、Manual は「配置画像を使用」の設定に従います。"},
+      "generation": {"name":"生成方式","tooltip":"Auto はビューと出力サイズに応じて切り替えます。Single pass は一括生成、Grouped は頭部・全身・衣装・手足のグループ別、Individual は1面ごとに生成します。結果は1枚にまとめます。"},
+      "prompt_format": {"name":"指示形式","tooltip":"Instruction JSON は公式の編集形式、BBOX JSON は座標を加えた実験用、Natural language は自然文です。"},
+      "use_layout_image": {"name":"配置画像を使用","tooltip":"配置ガイドを1枚目、キャラクターを2枚目として渡します。オフではキャラクターが1枚目です。"},
+      "reference_mp": {"name":"参照画像の上限（MP）","tooltip":"画像1枚あたりの目安です。0ではモデルの上限内で元の解像度を使います。"},
+      "steps": {"name":"ステップ数"},
+      "language": {"name":"パネルの言語"},
+      "seed": {"name":"シード"}
+    }
+  }
+}
