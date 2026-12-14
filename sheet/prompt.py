@@ -63,13 +63,17 @@ def region_size(rect):
     x, y, r, b = rect
     w, h = r-x, b-y
     if min(w,h) < 1:
-        raise StateValidationError('Increase the sheet size to fit all views.', 'ideogram_size')
+        raise StateValidationError('Increase the sheet size to fit all views.', 'empty_region')
     scale = max(1, 256/min(w,h))
     a, b = [ceil(side*scale/32)*32 for side in (w,h)]
     a, b = max(a, ceil(b/(32*MAX_ASPECT))*32), max(b, ceil(a/(32*MAX_ASPECT))*32)
     if a*b > 4096**2 or max(a,b) > 8192:
-        raise StateValidationError('Reduce the output size or use Single pass.', 'ideogram_size')
+        raise StateValidationError('A split region exceeds the model size limit. Choose Single pass or change the sheet dimensions.', 'region_too_large')
     return a,b
+
+
+def _sized_regions(result, generation):
+    return [(rect, panels, region_size(rect)) for rect, panels in _regions(result, generation)]
 
 
 def guide_canvas(rect):
@@ -277,11 +281,21 @@ def compile_sheet(state_json, *, prompt_format=FORMATS[0], generation=MODES[0], 
             kwargs['use_layout_image'] = guide
             result = plan_layout(state_json, reference_presence=reference_presence, **kwargs)
             state = result['state']
-    if generation == 'Auto':
+    automatic = generation == 'Auto'
+    if automatic:
         edge = max(result['width'], result['height'])
         # Five-view trials favoured grouping at 2K and 4K, one pass in between.
         split = mixed and (edge <= 2048 or edge >= 4096 or len(views) > 5)
         generation = 'Grouped' if split else 'Single pass'
+    # Narrow groups can exceed the model limit after scaling to the minimum side.
+    # Resolve the whole plan before assigning references or writing any captions.
+    try:
+        regions = _sized_regions(result, generation)
+    except StateValidationError as exc:
+        if not automatic or generation != 'Grouped' or exc.code != 'region_too_large':
+            raise
+        generation = 'Single pass'
+        regions = _sized_regions(result, generation)
     result['resolved_generation'] = generation
     refs = _references(state, reference_presence or {}, result['guide_enabled'])
     defaults = dict(DEFAULTS)
@@ -301,11 +315,10 @@ def compile_sheet(state_json, *, prompt_format=FORMATS[0], generation=MODES[0], 
     if state['footwear_state'] == 'unshod':
         defaults['feet'] = 'Close-up of both feet without shoes, retaining any socks or tights.'
     jobs, lines = [], {}
-    for rect, panels in _regions(result, generation):
+    for rect, panels, (w, h) in regions:
         selected = _job_references(state, panels, refs)
         caption, records = _caption((rect, panels), state, selected, defaults, kwargs.get('style','none'), prompt_format, sided)
         lines.update(records)
-        w,h = region_size(rect)
         job = dict(rect=rect, width=w, height=h, views=[p['id'] for p in panels],
                    reference_plan=selected, prompt=caption)
         if result['guide_enabled']:

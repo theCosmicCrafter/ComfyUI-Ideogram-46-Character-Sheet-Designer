@@ -156,6 +156,8 @@ export function errorText(error, locale = 'en') {
   const code = error instanceof StateError ? error.code : error?.serverCode;
   if (code === 'no_effective_views') return locale === 'ja' ? '衣服以外のビューを1つ以上選んでください。' : 'Select at least one non-clothing view.';
   if (code === 'ideogram_size' && locale === 'ja') return '各辺256〜8192px、総画素数16,777,216以下、縦横比6:1以内にしてください。';
+  if (code === 'region_too_large' && locale === 'ja') return '分割後の画像がモデルの上限を超えます。生成方式を「Single pass（一括）」にするか、シートの幅や高さを変更してください。';
+  if (code === 'empty_region' && locale === 'ja') return 'すべてのビューが収まるようにシートのサイズを大きくしてください。';
   if (code === 'no_clothing_reference_conflict' && locale === 'ja') {
     const slot = /^Extra reference ([1-3]) /.exec(error.serverMessage ?? '')?.[1];
     return `追加参照${slot ? ` ${slot}` : ''}が衣服専用です。「衣服なし」を使うには接続を外すか、参照の役割を変更してください。`;
@@ -180,7 +182,7 @@ export function createDesignerUI({controller, v13 = false, imageNode = false, ve
   const id = `ig46sheet-reference13-${++sequence}`;
   const root = element('section', 'ig46sheet-designer ig46sheet-reference13'); root.dataset.instance = id; root.classList.toggle('ig46sheet-reference', reference); root.setAttribute('aria-label', reference ? 'Character Sheet Designer Reference' : 'Character Sheet Designer');
   root.classList.toggle('ig46sheet-multi-reference', multiReference);
-  const nodeVersion = 'v0.9.0';
+  const nodeVersion = 'v0.9.1';
   root.dataset.nodeVersion = nodeVersion;
   const variant = 'Ideogram 4.6';
   root.setAttribute('aria-label', [variant, 'Character Sheet Designer', nodeVersion].filter(Boolean).join(' '));
