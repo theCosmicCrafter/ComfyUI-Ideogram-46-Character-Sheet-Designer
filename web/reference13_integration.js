@@ -20,14 +20,31 @@ function arrangeControls(node) {
       if (saved.includes(widgets[slot])) widgets[slot] = order[i++];
     }
   }
+  // An explicit click must override the automatic guide policy. Restoring
+  // saved widgets, including an inactive switch, must not change that policy.
+  let configuring = false;
+  const toggle = saved.find(w => w.name === 'use_layout_image');
+  const control = saved.find(w => w.name === 'layout_control');
+  if (toggle && control) {
+    const callback = toggle.callback;
+    toggle.callback = function (...args) {
+      if (!configuring && control.value !== 'Manual') {
+        const previous = control.value;
+        control.value = 'Manual';
+        node.onWidgetChanged?.(control.name, control.value, previous, control);
+      }
+      return callback?.apply(this, args);
+    };
+  }
   apply(visible);
   for (const key of ['configure', 'serialize']) {
     const original = node[key];
     if (typeof original !== 'function') continue;
     node[key] = function (...args) {
+      configuring = true;
       apply(saved);
       try { return original.apply(this, args); }
-      finally { apply(visible); }
+      finally { apply(visible); configuring = false; }
     };
   }
 }
@@ -276,6 +293,14 @@ export function createExtension(app, api) {
     name: 'ideogram46.CharacterSheetDesigner',
     nodeCreated(node) {
       if (node.comfyClass !== NODE_TYPE && node.type !== NODE_TYPE) return;
+      // ComfyUI also attaches the expanded sampler's transient canvas
+      // widget to its parent. Keep this node's own layout as its only preview.
+      node.hideOutputImages = true;
+      const addWidget = node.addCustomWidget;
+      if (addWidget) node.addCustomWidget = function (widget, ...args) {
+        if (widget.name === '$$canvas-image-preview') return widget;
+        return addWidget.call(this, widget, ...args);
+      };
       arrangeControls(node);
       installDesigner(node, app, api);
     },

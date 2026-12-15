@@ -1,6 +1,6 @@
 {
   "id": "ef7eca36-813d-4549-a049-80b198a12b3a",
-  "revision": 0,
+  "revision": 1,
   "last_node_id": 6,
   "last_link_id": 5,
   "nodes": [
@@ -225,7 +225,8 @@
         false,
         "none",
         "Auto",
-        1.0
+        1.0,
+        "Follow generation"
       ]
     },
     {

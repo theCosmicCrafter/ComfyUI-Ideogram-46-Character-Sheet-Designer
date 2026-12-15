@@ -5,12 +5,16 @@ from .appearance_policy_13 import build_appearance_policy, ROLE_NAMES
 from .compiler import PART_RULES, StateValidationError
 from .layout import EXTRA_INPUTS, STYLE_PROMPTS, plan_layout
 from .state_13 import part_views, applicable_settings
-from .view_catalog_13 import VIEW_DETAILS, EXPRESSION_DESCRIPTIONS, BODY_IDS, CLOTHING_IDS, NATURAL_VIEW_PROMPTS, OPEN_ANGLE
+from .view_catalog_13 import PORTRAIT_IDS, VIEW_DETAILS, EXPRESSION_DESCRIPTIONS, BODY_IDS, CLOTHING_IDS, NATURAL_VIEW_PROMPTS, OPEN_ANGLE
 
 FORMATS = ('Instruction JSON', 'BBOX JSON', 'Natural language')
 MODES = ('Single pass', 'Grouped', 'Individual', 'Auto')
 LAYOUT_CONTROLS = ('Follow generation', 'Auto', 'Manual')
 MAX_ASPECT = 6
+AUTO_POSE = ('Center each figure in its own equal-width column. Keep the same relaxed A-pose in every view, '
+             'both arms angled slightly away from the torso, hands clear of the hips, feet apart. '
+             'Preserve the original silhouette, clothing and accessories. '
+             'If the reference has a tail, keep it visible in side and back views.')
 DEFAULTS = {key: detail for key, (_, detail) in VIEW_DETAILS.items()}
 DEFAULTS.update(
     clothing_front='Lay out the complete outfit flat, seen from the front, neckline through hem. Garments only, without a wearer.',
@@ -55,6 +59,16 @@ def _regions(result, generation):
         if any(x < rect[2] and y < rect[3] and r > rect[0] and b > rect[1]
                for p in panels if p not in group for x,y,r,b in [p['bounds']]):
             return _regions(result, 'Individual')
+        # A portrait column spans the sheet height, but its artwork occupies
+        # only the middle band. Use the same band for sampling and compositing.
+        if (all(p['id'] in PORTRAIT_IDS for p in group)
+                and any(p['id'] in BODY_IDS for p in panels)):
+            y0 = min(p['rect'][1] for p in group)
+            y1 = max(p['rect'][1] + p['rect'][3] for p in group)
+            if rect[1] <= y0 < y1 <= rect[3] and rect[2] - rect[0] <= MAX_ASPECT * (y1 - y0):
+                rect[1], rect[3] = y0, y1
+                group = [dict(p, bounds=[l, max(t, y0), r, min(b, y1)])
+                         for p in group for l,t,r,b in [p['bounds']]]
         regions.append((rect, group))
     return regions if len(regions) > 1 else [([0, 0, w, h], panels)]
 
@@ -324,12 +338,24 @@ def compile_sheet(state_json, *, prompt_format=FORMATS[0], generation=MODES[0], 
     jobs, lines = [], {}
     for rect, panels, (w, h) in regions:
         selected = _job_references(state, panels, refs)
-        caption, records = _caption((rect, panels), state, selected, defaults, kwargs.get('style','none'), prompt_format, sided, automatic)
+        caption_state = state
+        center = (automatic and not result['guide_enabled'] and len(panels) > 1
+                  and all(p['id'] in BODY_IDS and p['id'] not in state.get('view_prompts', {}) for p in panels)
+                  and len({tuple(p['bounds'][1::2]) for p in panels}) == 1)
+        if center:
+            traits = state.get('traits', [])
+            # Respect saved body instructions. Never write the default into the editor.
+            if not any(t['enabled'] and t['scope'] in ('body', 'visible') and t['common'].strip() for t in traits):
+                pose = dict(scope='body', name='Pose', common=AUTO_POSE, left='', right='', enabled=True)
+                caption_state = dict(state, traits=[*traits, pose])
+        caption, records = _caption((rect, panels), caption_state, selected, defaults, kwargs.get('style','none'), prompt_format, sided, automatic)
         lines.update(records)
         job = dict(rect=rect, width=w, height=h, views=[p['id'] for p in panels],
                    reference_plan=selected, prompt=caption)
         if result['guide_enabled']:
             job['guide_canvas'] = guide_canvas(rect)
+        elif center:
+            job['center_panels'] = sorted([[p['bounds'][0] - rect[0], p['bounds'][2] - rect[0]] for p in panels])
         jobs.append(job)
     for panel in result['layout']['panels']:
         panel['content'] = lines[panel['id']]

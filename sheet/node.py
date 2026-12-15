@@ -1,4 +1,5 @@
 """One visible node. Expand into the installed ComfyUI Core sampling graph."""
+import json
 import math
 
 from .guide_13 import render_reference13_guide
@@ -169,4 +170,7 @@ class Ideogram46CharacterSheetDesigner:
                 image = op('ImageScale',image=image,width=rw,height=rh,upscale_method='lanczos',crop='disabled')
                 sheet = op('ImageCompositeMasked',destination=sheet,source=image,
                            x=x+(r-x-rw)//2,y=y+(b-y-rh)//2,resize_source=False)
+        for job in result['jobs']:
+            if 'center_panels' in job:
+                sheet = op('Ideogram46CenterRow', image=sheet, bounds=json.dumps([job['rect'], job['center_panels']]))
         return {'result':(sheet,result['prompt'],width,height),'expand':graph.finalize()}
