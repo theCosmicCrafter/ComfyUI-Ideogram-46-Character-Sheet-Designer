@@ -8,12 +8,12 @@
 
 Turn one character image into a multi-view reference sheet in ComfyUI. Pick from 14 views, preview the layout and render a single image. You can also make a sheet of six facial expressions.
 
-[Download v0.10.0](https://github.com/ukr8b3g-cmyk/ComfyUI-Ideogram-46-Character-Sheet-Designer/releases/download/v0.10.0/ComfyUI-Ideogram-46-Character-Sheet-Designer-v0.10.0.zip) · [Example workflow](<example_workflows/Ideogram 4.6 Character Sheet Designer.json>) · [Generation times](#generation-times)
+[Download v0.10.1](https://github.com/ukr8b3g-cmyk/ComfyUI-Ideogram-46-Character-Sheet-Designer/releases/download/v0.10.1/ComfyUI-Ideogram-46-Character-Sheet-Designer-v0.10.1.zip) · [Example workflow](<example_workflows/Ideogram 4.6 Character Sheet Designer.json>) · [Generation times](#generation-times)
 
 ### Install
 
 1. Use a ComfyUI build with **Ideogram4Scheduler** and the **ideogram4** CLIP type. Tested with ComfyUI 0.48.0. No other custom nodes or extra Python packages are required.
-2. Extract the [release ZIP](https://github.com/ukr8b3g-cmyk/ComfyUI-Ideogram-46-Character-Sheet-Designer/releases/download/v0.10.0/ComfyUI-Ideogram-46-Character-Sheet-Designer-v0.10.0.zip) into `ComfyUI/custom_nodes/`. Check that `ComfyUI-Ideogram-46-Character-Sheet-Designer/__init__.py` is directly inside that directory tree. For a Git install, run this in `ComfyUI/custom_nodes/` instead.
+2. Extract the [release ZIP](https://github.com/ukr8b3g-cmyk/ComfyUI-Ideogram-46-Character-Sheet-Designer/releases/download/v0.10.1/ComfyUI-Ideogram-46-Character-Sheet-Designer-v0.10.1.zip) into `ComfyUI/custom_nodes/`. Check that `ComfyUI-Ideogram-46-Character-Sheet-Designer/__init__.py` is directly inside that directory tree. For a Git install, run this in `ComfyUI/custom_nodes/` instead.
 
 ```sh
 git clone https://github.com/ukr8b3g-cmyk/ComfyUI-Ideogram-46-Character-Sheet-Designer.git
@@ -77,7 +77,7 @@ See [LICENSE](LICENSE) and [NOTICE](NOTICE.md) for the code and artwork. Review 
 
 ## 日本語
 
-[English](#english) · [v0.10.0 をダウンロード](https://github.com/ukr8b3g-cmyk/ComfyUI-Ideogram-46-Character-Sheet-Designer/releases/download/v0.10.0/ComfyUI-Ideogram-46-Character-Sheet-Designer-v0.10.0.zip) · [サンプルワークフロー](<example_workflows/Ideogram 4.6 Character Sheet Designer.json>) · [生成時間](#生成時間)
+[English](#english) · [v0.10.1 をダウンロード](https://github.com/ukr8b3g-cmyk/ComfyUI-Ideogram-46-Character-Sheet-Designer/releases/download/v0.10.1/ComfyUI-Ideogram-46-Character-Sheet-Designer-v0.10.1.zip) · [サンプルワークフロー](<example_workflows/Ideogram 4.6 Character Sheet Designer.json>) · [生成時間](#生成時間)
 
 ![全身四面図を選択した日本語版の画面。ビュー選択、解像度設定、配置プレビューの全体](docs/interface-ja.png)
 
@@ -86,7 +86,7 @@ See [LICENSE](LICENSE) and [NOTICE](NOTICE.md) for the code and artwork. Review 
 ### インストール
 
 1. **Ideogram4Scheduler** と、CLIPの種類 **ideogram4** が使えるComfyUIを用意します。動作確認にはComfyUI 0.48.0を使いました。他のカスタムノードや追加のPythonパッケージは不要です。
-2. [配布ZIP](https://github.com/ukr8b3g-cmyk/ComfyUI-Ideogram-46-Character-Sheet-Designer/releases/download/v0.10.0/ComfyUI-Ideogram-46-Character-Sheet-Designer-v0.10.0.zip)を `ComfyUI/custom_nodes/` に展開します。`custom_nodes/ComfyUI-Ideogram-46-Character-Sheet-Designer/__init__.py` の位置にファイルがあれば準備完了です。Gitで導入する場合は `ComfyUI/custom_nodes/` で次のコマンドを実行します。
+2. [配布ZIP](https://github.com/ukr8b3g-cmyk/ComfyUI-Ideogram-46-Character-Sheet-Designer/releases/download/v0.10.1/ComfyUI-Ideogram-46-Character-Sheet-Designer-v0.10.1.zip)を `ComfyUI/custom_nodes/` に展開します。`custom_nodes/ComfyUI-Ideogram-46-Character-Sheet-Designer/__init__.py` の位置にファイルがあれば準備完了です。Gitで導入する場合は `ComfyUI/custom_nodes/` で次のコマンドを実行します。
 
 ```sh
 git clone https://github.com/ukr8b3g-cmyk/ComfyUI-Ideogram-46-Character-Sheet-Designer.git
