@@ -6,6 +6,32 @@ const textareaRecovery = new WeakMap();
 const pendingReinstall = new WeakMap();
 export const NODE_TYPE = 'Ideogram46CharacterSheetDesigner';
 
+// Keep the original widget slots for LiteGraph's positional workflow format.
+// Only the canvas order changes. Hidden and third-party widgets keep their slots.
+function arrangeControls(node) {
+  const names = ['layout_control', 'use_layout_image', 'reference_mp', 'language'];
+  const saved = node.widgets.filter(w => names.includes(w.name));
+  const visible = names.map(name => saved.find(w => w.name === name)).filter(Boolean);
+  function apply(order) {
+    let i = 0;
+    const widgets = node.widgets;
+    if (!saved.every(w => widgets.includes(w))) return;
+    for (let slot = 0; slot < widgets.length; slot++) {
+      if (saved.includes(widgets[slot])) widgets[slot] = order[i++];
+    }
+  }
+  apply(visible);
+  for (const key of ['configure', 'serialize']) {
+    const original = node[key];
+    if (typeof original !== 'function') continue;
+    node[key] = function (...args) {
+      apply(saved);
+      try { return original.apply(this, args); }
+      finally { apply(visible); }
+    };
+  }
+}
+
 export function previewRequester(api, useLayoutImage, readStyle, readReferencePresence, options) {
   return async (raw, signal) => {
     const response = await api.fetchApi('/ideogram46_sheet/preview', {
@@ -248,7 +274,11 @@ export function getDesigner(node) { return instances.get(node); }
 export function createExtension(app, api) {
   return {
     name: 'ideogram46.CharacterSheetDesigner',
-    nodeCreated(node) { if (node.comfyClass === NODE_TYPE || node.type === NODE_TYPE) installDesigner(node, app, api); },
+    nodeCreated(node) {
+      if (node.comfyClass !== NODE_TYPE && node.type !== NODE_TYPE) return;
+      arrangeControls(node);
+      installDesigner(node, app, api);
+    },
     afterConfigureGraph() {
       for (const node of app.graph?._nodes ?? []) getDesigner(node)?.afterConfigure();
     },

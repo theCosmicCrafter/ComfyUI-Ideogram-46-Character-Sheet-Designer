@@ -143,6 +143,8 @@ def part_views(state, part):
         'footwear': (), 'other': VIEW_IDS,
     }
     eligible = (*PART_RULES[part]['views'], *extra[part])
+    if 'body_left' in eligible:
+        eligible += ('body_right',)
     if state['clothing_mode'] == 'garment' and part in ('head_hair', 'face', 'hands', 'footwear'):
         eligible = tuple(view for view in eligible if view not in CLOTHING_IDS)
     return tuple(view for view in state['views'] if view in eligible)

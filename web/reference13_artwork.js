@@ -25,6 +25,11 @@ export function createExpressionOutline(view) {
   return icon;
 }
 export function createArtwork(view, id, options = {}) {
+  if (view === 'body_right') {
+    const frame = legacyArtwork('body_left', id, {...options, mirror: true});
+    frame.dataset.artwork = view;
+    return frame;
+  }
   if (!options.garment || !view.startsWith('clothing_')) return legacyArtwork(view, id, options);
   const frame = document.createElement('span'); frame.className = 'ig46sheet-artwork'; frame.dataset.artwork = view;
   const img = document.createElement('img'); img.alt = ''; img.src = new URL('./assets/' + view + '_garment.png', import.meta.url).href;

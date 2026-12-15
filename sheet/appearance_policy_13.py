@@ -31,7 +31,7 @@ def build_appearance_policy(state, references):
                 views = tuple(view for view in views if view not in REAR_VIEWS)
             elif role == 'clothing_back':
                 # A fixed side camera may reveal a rear garment surface.
-                views = tuple(view for view in views if view in REAR_VIEWS or view == 'body_left')
+                views = tuple(view for view in views if view in REAR_VIEWS or view in ('body_left', 'body_right'))
             if views:
                 scopes[part] = views
         if scopes:

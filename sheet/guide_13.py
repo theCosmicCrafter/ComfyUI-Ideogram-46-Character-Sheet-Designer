@@ -44,7 +44,7 @@ def derive_guide_geometry(layout, state, *, compact=False):
             aw, ah = _contained_size(crop[2:], (max(1, right-left), max(1, bottom-top)))
             rect = [left + (right-left-aw)//2, top + (bottom-top-ah)//2, aw, ah]
         panels.append({'id': view, 'bounds': [left, top, right, bottom], 'source': source,
-                       'crop': crop, 'rect': rect, 'mirror': False, 'blank': blank})
+                       'crop': crop, 'rect': rect, 'mirror': view == 'body_right', 'blank': blank})
     return {'canvas': [width, height], 'frame_width': 1 if compact else max(1, (min(width, height)+128)//256),
             'legacy': legacy, 'panels': panels}
 

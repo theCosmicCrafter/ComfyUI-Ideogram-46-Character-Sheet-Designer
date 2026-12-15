@@ -1,6 +1,6 @@
 [project]
 name = "comfyui-ideogram-46-character-sheet-designer"
-version = "0.9.1"
+version = "0.10.0"
 description = "Multi-view character sheets with Ideogram 4.6 and native ComfyUI sampling"
 dependencies = []
 

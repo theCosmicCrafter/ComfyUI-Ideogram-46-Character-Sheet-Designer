@@ -92,7 +92,7 @@ Object.assign(EN, {
   face_back_tip: 'Head through chest directly from behind, no visible face',
   clothing_front_tip: 'Front of the complete worn outfit, neck to lowest hem or cuffs',
   clothing_back_tip: 'Back of the complete worn outfit, neck to lowest hem or cuffs',
-  head: 'Head · 6 views', clothing: 'Clothing · front/back', multiDetail: 'All · 13 views',
+  head: 'Head · 6 views', clothing: 'Clothing · front/back', multiDetail: 'All · 14 views',
   references: 'Additional reference roles', extraReference: 'Additional reference',
   connected: 'connected', notConnected: 'not connected', roles: 'Unknown reference role.',
   role_same_character: 'Same character · additional angle', role_face: 'Face only', role_head: 'Head / face / hair',
@@ -115,7 +115,7 @@ Object.assign(JA, {
   face_back_tip: '真後ろの頭から胸まで。顔を見せない',
   clothing_front_tip: '着用衣装の正面。首元から服の最下端まで。上下別・ワンピースにも対応',
   clothing_back_tip: '着用衣装の背面。首元から服の最下端まで',
-  head: '頭部6ビュー', clothing: '衣装・前後', multiDetail: '全13ビュー',
+  head: '頭部6ビュー', clothing: '衣装・前後', multiDetail: '全14ビュー',
   references: '追加参照の役割', extraReference: '追加参照',
   connected: '接続中', notConnected: '未接続', roles: '未知の参照役割です。',
   role_same_character: '同一人物・補足画像', role_face: '顔のみ', role_head: '頭部・顔・髪',
@@ -131,13 +131,17 @@ const screenDirectionTranslations = {
     face_right: 'Left-facing profile', face_right_tip: 'Strict profile facing screen left, head through chest',
     face_3q_left: 'Right-facing three-quarter', face_3q_left_tip: 'Three-quarter portrait facing screen right',
     face_3q_right: 'Left-facing three-quarter', face_3q_right_tip: 'Three-quarter portrait facing screen left',
+    four_sides: 'Turnaround · 4 sides',
+    body_right: 'Left-facing side', body_right_tip: 'Full body facing screen left, showing the character’s left side',
     body_left: 'Right-facing side', body_left_tip: 'Full-body profile facing screen right, head to soles'},
   ja: {...JA,
     face_left: '右向き横顔', face_left_tip: '画面右を向く真横の顔。頭から胸まで',
     face_right: '左向き横顔', face_right_tip: '画面左を向く真横の顔。頭から胸まで',
     face_3q_left: '右向き斜め', face_3q_left_tip: '画面右を向く斜めの顔',
     face_3q_right: '左向き斜め', face_3q_right_tip: '画面左を向く斜めの顔',
-    body_left: '右向き全身側面', body_left_tip: '画面右を向く全身側面。頭頂から靴底まで'},
+    four_sides: '全身四面図（左右）',
+    body_right: '左向き全身', body_right_tip: '画面左を向く全身側面。キャラクター本人の左側が見えます',
+    body_left: '右向き全身', body_left_tip: '画面右を向く全身側面。頭頂から靴底まで'},
 };
 const multiTips = {
   en: {face_left: 'Strict profile facing screen right, showing the character’s right side',
@@ -182,7 +186,7 @@ export function createDesignerUI({controller, v13 = false, imageNode = false, ve
   const id = `ig46sheet-reference13-${++sequence}`;
   const root = element('section', 'ig46sheet-designer ig46sheet-reference13'); root.dataset.instance = id; root.classList.toggle('ig46sheet-reference', reference); root.setAttribute('aria-label', reference ? 'Character Sheet Designer Reference' : 'Character Sheet Designer');
   root.classList.toggle('ig46sheet-multi-reference', multiReference);
-  const nodeVersion = 'v0.9.1';
+  const nodeVersion = 'v0.10.0';
   root.dataset.nodeVersion = nodeVersion;
   const variant = 'Ideogram 4.6';
   root.setAttribute('aria-label', [variant, 'Character Sheet Designer', nodeVersion].filter(Boolean).join(' '));

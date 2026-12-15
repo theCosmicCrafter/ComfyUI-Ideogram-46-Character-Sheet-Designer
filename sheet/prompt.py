@@ -122,10 +122,10 @@ def _trait_parts(state, view, *, projected=False):
     # The frontal screen order holds through both 45 degree views.
     if projected and view in ('face_front','face_3q_left','face_3q_right'):
         sides = [('right','screen left'), ('left','screen right')]
-    elif view in ('face_left','body_left','face_right'):
+    elif view in ('face_left','body_left','face_right','body_right'):
         # Legacy IDs name the turn. A profile facing screen-right shows
         # the subject's right side. Its pose already specifies direction.
-        visible = 'left' if view == 'face_right' else 'right'
+        visible = 'left' if view.endswith('_right') else 'right'
         sides = [(visible, '' if projected else 'visible ' + visible)]
     elif view in ('face_3q_left','face_3q_right'):
         near, far = ('right','left') if view.endswith('_left') else ('left','right')
@@ -152,7 +152,7 @@ def _features(parts):
     return ' ' + '; '.join(parts) + '.' if parts else ''
 
 
-def _caption(job, state, refs, defaults, style, fmt, sided):
+def _caption(job, state, refs, defaults, style, fmt, sided, automatic):
     rect, panels = job
     guided = refs[0]['role'] == 'layout'
     source = 'image 2' if guided else 'image 1'
@@ -171,7 +171,11 @@ def _caption(job, state, refs, defaults, style, fmt, sided):
     if len(views) > 1:
         angles = 'distinct viewing angles' if close_up else 'separate views'
         header += f'Show exactly {len(views)} {angles} on clean white, without borders, captions or extra figures.'
-        if not close_up:
+        if (automatic and not guided and all(v in BODY_IDS for v in views)
+                and not any(v in state.get('view_prompts', {}) for v in views)):
+            header += (' Show the character at full standing height, keeping the original build.'
+                       ' Allow the legs their full natural length. Align the ground line in all views.')
+        elif not close_up:
             header += ' Match scale and baseline across full figures.'
     else:
         header += 'Show one view on seamless white with a small white margin.'
@@ -273,9 +277,11 @@ def compile_sheet(state_json, *, prompt_format=FORMATS[0], generation=MODES[0], 
     state = result['state']
     views = {panel['id'] for panel in result['layout']['panels']}
     heads = {v for v in views if v.startswith('face_')}
+    has_body = not views.isdisjoint(BODY_IDS)
     mixed = len({v.split('_')[0] if v not in ('hands','feet') else 'details' for v in views}) > 1
     if layout_control == 'Auto' or (layout_control == 'Follow generation' and generation == 'Auto'):
-        guide = (mixed and not state.get('expression_sheet') and len(heads) >= 2 and
+        # Mannequin guides can leak into full figures and their clothing.
+        guide = (mixed and not has_body and not state.get('expression_sheet') and len(heads) >= 2 and
                  bool(heads & {'face_3q_left','face_3q_right','face_back'}) and generation != 'Individual')
         if guide != result['guide_enabled']:
             kwargs['use_layout_image'] = guide
@@ -284,8 +290,8 @@ def compile_sheet(state_json, *, prompt_format=FORMATS[0], generation=MODES[0], 
     automatic = generation == 'Auto'
     if automatic:
         edge = max(result['width'], result['height'])
-        # Five-view trials favoured grouping at 2K and 4K, one pass in between.
-        split = mixed and (edge <= 2048 or edge >= 4096 or len(views) > 5)
+        # Give portraits and standing figures independent scales.
+        split = mixed and ((heads and has_body) or edge <= 2048 or edge >= 4096 or len(views) > 5)
         generation = 'Grouped' if split else 'Single pass'
     # Narrow groups can exceed the model limit after scaling to the minimum side.
     # Resolve the whole plan before assigning references or writing any captions.
@@ -309,6 +315,7 @@ def compile_sheet(state_json, *, prompt_format=FORMATS[0], generation=MODES[0], 
     if state['clothing_type'] == 'none' and not state.get('expression_sheet'):
         defaults.update({k:v for k,v in NATURAL_VIEW_PROMPTS.items() if k in BODY_IDS or k in ('hands','feet')})
         defaults['body_left'] += ' Direct the nose and torso toward the RIGHT edge.'
+        defaults['body_right'] += ' Direct the nose and torso toward the LEFT edge.'
         defaults['body_back'] += ' Face hidden, back of head visible.'
     if state['hand_state'] == 'bare':
         defaults['hands'] = 'Close-up of two complete bare hands on white.'
@@ -317,7 +324,7 @@ def compile_sheet(state_json, *, prompt_format=FORMATS[0], generation=MODES[0], 
     jobs, lines = [], {}
     for rect, panels, (w, h) in regions:
         selected = _job_references(state, panels, refs)
-        caption, records = _caption((rect, panels), state, selected, defaults, kwargs.get('style','none'), prompt_format, sided)
+        caption, records = _caption((rect, panels), state, selected, defaults, kwargs.get('style','none'), prompt_format, sided, automatic)
         lines.update(records)
         job = dict(rect=rect, width=w, height=h, views=[p['id'] for p in panels],
                    reference_plan=selected, prompt=caption)
