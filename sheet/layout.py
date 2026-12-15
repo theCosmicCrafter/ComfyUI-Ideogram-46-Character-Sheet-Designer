@@ -1,6 +1,6 @@
 """Local layout geometry derived from Character Sheet Designer 1.5.5."""
 import json
-from math import sqrt
+from math import inf, sqrt
 from .compiler import DEFAULT_MAX_RESOLUTION, StateValidationError, decode_json
 from .guide_13 import derive_guide_geometry, tighten_guide_layout, fit_auto_body_height, _contained_size
 from .layout_13 import compute_semantic_layout
@@ -160,13 +160,14 @@ def plan_layout(state_json, *, use_layout_image=False, style='none', max_resolut
                 raise StateValidationError(f'Extra reference {index} has a clothing role. Disconnect it or change its role to use No clothing.',
                                            'no_clothing_reference_conflict')
     seven = {'face_front', 'face_left', 'body_front', 'body_left', 'body_back', 'hands', 'feet'}
-    layout = compute_semantic_layout(state, max_resolution=max_resolution,
+    # The intermediate canvas is coordinate data only. Scaled profiles
+    # apply the device limit when selecting the actual output dimensions.
+    scaled = state['size']['mode'] == 'auto' and profile not in (None, 'current')
+    layout = compute_semantic_layout(state, max_resolution=inf if scaled else max_resolution,
                                      separate_details=set(state['views']) == seven)
     layout = tighten_guide_layout(layout)
     if state["size"]["mode"] == "auto":
         layout = fit_auto_body_height(layout, state["size"]["body_height"])
-        if layout["canvas"][0] > max_resolution:
-            raise StateValidationError("Output width exceeds the ComfyUI resolution limit.", "size_limit")
     geometry = derive_guide_geometry(layout, state, compact=True)
     for panel in geometry["panels"]:
         if panel["id"].startswith("clothing_"):
@@ -204,6 +205,8 @@ def plan_layout(state_json, *, use_layout_image=False, style='none', max_resolut
             panel['rect'] = [left/result['width'], top/result['height'],
                              (right-left)/result['width'], (bottom-top)/result['height']]
     w, h = result['width'], result['height']
+    if max(w, h) > max_resolution:
+        raise StateValidationError('Output exceeds the ComfyUI resolution limit.', 'size_limit')
     if min(w,h) < 256 or max(w,h) > 6*min(w,h) or w*h > 4096**2 or max(w,h) > 8192:
         raise StateValidationError('Use 256–8192 px per side, at most 16,777,216 pixels and 6:1.', 'ideogram_size')
     result.update(state_json=serialize_reference13_state(saved), experimental=w*h > EIGHT_MP)

@@ -186,7 +186,7 @@ export function createDesignerUI({controller, v13 = false, imageNode = false, ve
   const id = `ig46sheet-reference13-${++sequence}`;
   const root = element('section', 'ig46sheet-designer ig46sheet-reference13'); root.dataset.instance = id; root.classList.toggle('ig46sheet-reference', reference); root.setAttribute('aria-label', reference ? 'Character Sheet Designer Reference' : 'Character Sheet Designer');
   root.classList.toggle('ig46sheet-multi-reference', multiReference);
-  const nodeVersion = 'v0.10.0';
+  const nodeVersion = 'v0.10.1';
   root.dataset.nodeVersion = nodeVersion;
   const variant = 'Ideogram 4.6';
   root.setAttribute('aria-label', [variant, 'Character Sheet Designer', nodeVersion].filter(Boolean).join(' '));
@@ -375,8 +375,13 @@ export function createDesignerUI({controller, v13 = false, imageNode = false, ve
   const generated = element('details', 'ig46sheet-generated-prompt'), generatedSummary = element('summary'), generatedText = element('pre');
   generatedText.dataset.generatedPrompt = ''; generated.append(generatedSummary, generatedText);
   const jsonDetails = element('details', 'ig46sheet-json-editor'), summary = element('summary'), rawInput = element('textarea'), rawHint = element('p'), apply = button('ig46sheet-apply'); rawInput.spellcheck = false; rawInput.setAttribute('aria-label', 'state_json');
+  let applyingRaw = false;
   listen(apply, 'click', () => act(() => {
-    controller.applyRaw(rawInput.value);
+    // History can synchronously serialize during commit. Only discard
+    // previous drafts after the replacement validates and commits.
+    applyingRaw = true;
+    try { controller.applyRaw(rawInput.value); }
+    finally { applyingRaw = false; }
     // A valid JSON replacement owns these values, even when the saved JSON is unchanged.
     drafts.clear(); partDrafts.clear(); viewDirty = false; viewComposing = false;
   })); jsonDetails.append(summary, rawInput, rawHint, apply);
@@ -707,6 +712,7 @@ export function createDesignerUI({controller, v13 = false, imageNode = false, ve
     stage.setAttribute('aria-busy', String(controller.pending)); fitSheet();
   }
   function flushDrafts() {
+    if (applyingRaw) return;
     if (v13) saveView();
     for (const [field, draft] of [...drafts]) {
       drafts.delete(field);

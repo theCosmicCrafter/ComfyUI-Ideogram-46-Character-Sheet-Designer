@@ -199,7 +199,10 @@ def _caption(job, state, refs, defaults, style, fmt, sided, automatic):
     # compete for the words left/right in an unguided turnaround.
     grid = not guided and len(portraits) == len(views) == 6 and not expressions
     if grid:
-        header += ' Arrange the same subject in two rows of three equal portraits, read in row-major order.'
+        rows = sorted({p['bounds'][1] for p in panels})
+        columns = sorted({p['bounds'][0] for p in panels})
+        header += (f' Arrange the same subject in {len(rows)} rows of {len(columns)} equal portraits, '
+                   'read in row-major order.')
     if portraits and not expressions:
         header += (' Use equally scaled head-and-shoulders close-ups with the full head in frame.'
                    if close_up else ' Portraits include the entire head through the upper chest.')
@@ -221,11 +224,12 @@ def _caption(job, state, refs, defaults, style, fmt, sided, automatic):
         header += ' Apply subject-relative features only where visible.' + _features(shared)
     changes, keep, records = [], [], []
     ordered = sorted(panels, key=lambda p: (p['bounds'][1], p['bounds'][0]))
-    for index, p in enumerate(ordered):
+    for p in ordered:
         view = p['id']
         position, box = _position(p, rect, panels)
         if grid:
-            position = f'Row {index // 3 + 1}, column {index % 3 + 1}'
+            left, top = p['bounds'][:2]
+            position = f'Row {rows.index(top) + 1}, column {columns.index(left) + 1}'
         detail = state.get('view_prompts', {}).get(view, defaults[view])
         base = f'{position}, from {source}: {detail}'
         local = _features([part for part in features[view] if part not in shared])
