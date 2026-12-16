@@ -2,12 +2,11 @@
 import json
 import math
 
+from .defaults import DEFAULT
 from .guide_13 import render_reference13_guide
 from .layout import STYLE_PROMPTS, EXTRA_INPUTS
 from .prompt import FORMATS, MODES, LAYOUT_CONTROLS, MAX_ASPECT, compile_sheet
-from .state_13 import DEFAULT_STATE, serialize_reference13_state
 
-DEFAULT = serialize_reference13_state({**DEFAULT_STATE, 'clothing_mode':'garment', 'resolution_profile':'current'})
 MAX_REF_TOKENS = 20480
 
 

@@ -1,25 +1,25 @@
 [日本語](#日本語)
 
-# Ideogram 4.6 Character Sheet Designer
+# Universal Character Sheet Designer
 
 ![The ComfyUI editor with the four-sided turnaround selected, resolution controls and the complete layout preview](docs/interface-en.png)
 
 ## English
 
-Turn one character image into a multi-view reference sheet in ComfyUI. Pick from 14 views, preview the layout and render a single image. You can also make a sheet of six facial expressions.
+Turn one character image into a multi-view reference sheet in ComfyUI. Pick from 14 views, preview the layout, then either render natively with Ideogram 4.6 or export a backend-independent plan for SDXL, Flux, Qwen, Ideogram, or an external pipeline. You can also make a sheet of six facial expressions.
 
-[Download v0.10.1](https://github.com/ukr8b3g-cmyk/ComfyUI-Ideogram-46-Character-Sheet-Designer/releases/download/v0.10.1/ComfyUI-Ideogram-46-Character-Sheet-Designer-v0.10.1.zip) · [Example workflow](<example_workflows/Ideogram 4.6 Character Sheet Designer.json>) · [Generation times](#generation-times)
+[Example Ideogram workflow](<example_workflows/Ideogram 4.6 Character Sheet Designer.json>) · [Use with any model](#use-with-any-model) · [Generation times](#generation-times)
 
 ### Install
 
-1. Use a ComfyUI build with **Ideogram4Scheduler** and the **ideogram4** CLIP type. Tested with ComfyUI 0.48.0. No other custom nodes or extra Python packages are required.
-2. Extract the [release ZIP](https://github.com/ukr8b3g-cmyk/ComfyUI-Ideogram-46-Character-Sheet-Designer/releases/download/v0.10.1/ComfyUI-Ideogram-46-Character-Sheet-Designer-v0.10.1.zip) into `ComfyUI/custom_nodes/`. Check that `ComfyUI-Ideogram-46-Character-Sheet-Designer/__init__.py` is directly inside that directory tree. For a Git install, run this in `ComfyUI/custom_nodes/` instead.
+1. Install a current ComfyUI. The universal planner has no model requirement. For the native Ideogram renderer, use a ComfyUI build with **Ideogram4Scheduler** and the **ideogram4** CLIP type (tested with ComfyUI 0.48.0). No other custom nodes or extra Python packages are required.
+2. Clone this repository into `ComfyUI/custom_nodes/`. Check that `ComfyUI-Ideogram-46-Character-Sheet-Designer/__init__.py` is directly inside that directory tree.
 
 ```sh
-git clone https://github.com/ukr8b3g-cmyk/ComfyUI-Ideogram-46-Character-Sheet-Designer.git
+git clone https://github.com/theCosmicCrafter/ComfyUI-Ideogram-46-Character-Sheet-Designer.git
 ```
 
-3. Get the [Ideogram 4.6 dev ComfyUI weights](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy) separately. The example uses these files under `ComfyUI/`. Select the corresponding files in the loaders if your paths differ.
+3. Only for native Ideogram rendering, get the [Ideogram 4.6 dev ComfyUI weights](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy) separately. The example uses these files under `ComfyUI/`. Select the corresponding files in the loaders if your paths differ.
 
 | Loader | Example file | Folder |
 |---|---|---|
@@ -27,13 +27,33 @@ git clone https://github.com/ukr8b3g-cmyk/ComfyUI-Ideogram-46-Character-Sheet-De
 | Load CLIP · `ideogram4` | `qwen3vl_8b_int8_convrot.safetensors` | `models/text_encoders/` |
 | Load VAE | `flux2-vae.safetensors` | `models/vae/` |
 
-4. Restart ComfyUI and refresh the browser. Drag the [example workflow](<example_workflows/Ideogram 4.6 Character Sheet Designer.json>) onto the canvas. To build your own graph, search for **Ideogram 4.6 Character Sheet Designer** under **image → Ideogram 4.6**.
+4. Restart ComfyUI and refresh the browser. For native Ideogram rendering, drag the [example workflow](<example_workflows/Ideogram 4.6 Character Sheet Designer.json>) onto the canvas or search for **Ideogram 4.6 Character Sheet Designer** under **image → Ideogram 4.6**. For other backends, search for **Universal Character Sheet Planner** under **image → Character Sheet**.
 
-### Make your first sheet
+### Make your first Ideogram sheet
 
 1. In **Load Image**, replace the placeholder with a clear front view of one character. Connect it to `character_image`. The three optional reference inputs can supply other angles or details.
 2. Start with **Standard · 5 views**, **Auto**, **Instruction JSON** and **12 steps**. The header shows the planned passes and whether the layout image will be sent to the model. The preview stays visible either way.
 3. Run the workflow. The example saves a PNG. The node also returns the generated prompt, sheet width and height.
+
+### Use with any model
+
+**Universal Character Sheet Planner** is the model-independent entry point. It uses the same visual designer and layout compiler, but does not require `MODEL`, `CLIP`, `VAE`, steps, a scheduler, or Ideogram weights. Connect the primary reference to `character_image`; the node passes it through so you can keep image ordering explicit in the downstream backend graph.
+
+| Output | Use |
+|---|---|
+| `guide_image` | Mannequin/layout guide for visual inspection, ControlNet-style conditioning, or external tools. |
+| `panel_mask` | White panel regions on black for masking, inpainting or compositing experiments. |
+| `prompt` | All job prompts joined together; directly useful when the plan resolves to one job. |
+| `manifest_json` | Stable JSON plan with canvas size, panel bounds, reference order, render regions and per-job prompts. |
+| `width` / `height` | Final sheet dimensions. |
+| `job_count` | Number of independent render jobs selected by Single pass, Grouped, Individual or Auto. |
+| `character_image` | Pass-through of the primary reference. |
+
+Add **Universal Character Sheet Job** for each pass you want to render. Connect `manifest_json`, choose `job_index`, and use its prompt, sheet-region coordinates and sampling dimensions in your own SDXL/Flux/Qwen/Ideogram graph. The manifest's `reference_plan` defines the meaning of `image 1`, `image 2`, and so on; keep the same order when wiring reference images into the backend.
+
+Use **Natural language** for the most portable prompt. The JSON formats preserve the structured editing instruction schema for backends that understand similar instructions, but they are not a universal prompt standard. A typical graph is: planner `manifest_json` → one or more Job nodes; Job `prompt` → the backend's positive text encoder; Job `sample_width` / `sample_height` → its latent/image size inputs; Job `x` / `y` and region dimensions → cropping or compositing nodes. For a single-pass sheet, the combined `prompt` and full-sheet `width` / `height` are usually enough.
+
+This makes layout and prompt planning portable. It does not invent character consistency: that still depends on the backend's reference, IP-Adapter, LoRA, ControlNet or editing capability. For Ideogram 4.6, the original node remains the simplest end-to-end path because it expands into the native sampling graph automatically.
 
 ### Full-body views and asymmetry
 
@@ -71,28 +91,28 @@ Times cover ComfyUI execution through WebP saving at quality 70 with the models 
 
 ### Updates and licensing
 
-For Git installs, run `git pull --ff-only` inside the node folder. For ZIP installs, replace the old folder with the new release. Keep one copy, restart ComfyUI and refresh the page.
+For Git installs, run `git pull --ff-only` inside the node folder. Keep one copy, restart ComfyUI and refresh the page.
 
-See [LICENSE](LICENSE) and [NOTICE](NOTICE.md) for the code and artwork. Review the [model terms](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy#license) separately.
+This fork extends the original [ukr8b3g-cmyk Ideogram 4.6 designer](https://github.com/ukr8b3g-cmyk/ComfyUI-Ideogram-46-Character-Sheet-Designer) with backend-independent planning. See [LICENSE](LICENSE) and [NOTICE](NOTICE.md) for the code and artwork. Review the [model terms](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy#license) separately.
 
 ## 日本語
 
-[English](#english) · [v0.10.1 をダウンロード](https://github.com/ukr8b3g-cmyk/ComfyUI-Ideogram-46-Character-Sheet-Designer/releases/download/v0.10.1/ComfyUI-Ideogram-46-Character-Sheet-Designer-v0.10.1.zip) · [サンプルワークフロー](<example_workflows/Ideogram 4.6 Character Sheet Designer.json>) · [生成時間](#生成時間)
+[English](#english) · [Ideogram用サンプルワークフロー](<example_workflows/Ideogram 4.6 Character Sheet Designer.json>) · [任意のモデルで使う](#任意のモデルで使う) · [生成時間](#生成時間)
 
 ![全身四面図を選択した日本語版の画面。ビュー選択、解像度設定、配置プレビューの全体](docs/interface-ja.png)
 
-キャラクター画像を1枚読み込み、14種類のビューから必要な向きを選ぶと、ComfyUIで1枚の設定画にまとめられます。正面の表情を6種類並べた表情集も作れます。
+キャラクター画像を1枚読み込み、14種類のビューから必要な向きを選ぶと、ComfyUIで1枚の設定画にまとめられます。Ideogram 4.6で直接生成できるほか、SDXL、Flux、Qwen、外部パイプラインなどに渡せるモデル非依存の配置・プロンプト計画も出力できます。正面の表情を6種類並べた表情集も作れます。
 
 ### インストール
 
-1. **Ideogram4Scheduler** と、CLIPの種類 **ideogram4** が使えるComfyUIを用意します。動作確認にはComfyUI 0.48.0を使いました。他のカスタムノードや追加のPythonパッケージは不要です。
-2. [配布ZIP](https://github.com/ukr8b3g-cmyk/ComfyUI-Ideogram-46-Character-Sheet-Designer/releases/download/v0.10.1/ComfyUI-Ideogram-46-Character-Sheet-Designer-v0.10.1.zip)を `ComfyUI/custom_nodes/` に展開します。`custom_nodes/ComfyUI-Ideogram-46-Character-Sheet-Designer/__init__.py` の位置にファイルがあれば準備完了です。Gitで導入する場合は `ComfyUI/custom_nodes/` で次のコマンドを実行します。
+1. 現在のComfyUIを用意します。Universal planner単体にモデル要件はありません。Ideogramレンダラーを使う場合は、**Ideogram4Scheduler** とCLIPの種類 **ideogram4** に対応したComfyUIが必要です（ComfyUI 0.48.0で確認）。他のカスタムノードや追加のPythonパッケージは不要です。
+2. このリポジトリを `ComfyUI/custom_nodes/` にクローンします。`custom_nodes/ComfyUI-Ideogram-46-Character-Sheet-Designer/__init__.py` の位置にファイルがあれば準備完了です。
 
 ```sh
-git clone https://github.com/ukr8b3g-cmyk/ComfyUI-Ideogram-46-Character-Sheet-Designer.git
+git clone https://github.com/theCosmicCrafter/ComfyUI-Ideogram-46-Character-Sheet-Designer.git
 ```
 
-3. [Ideogram 4.6 dev のComfyUI用モデル](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy)を別途用意します。サンプルで使うファイルと、`ComfyUI/` からの配置先は次のとおりです。保存場所が違う場合は各ローダーで選び直してください。
+3. Ideogramで直接生成する場合のみ、[Ideogram 4.6 dev のComfyUI用モデル](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy)を別途用意します。サンプルで使うファイルと、`ComfyUI/` からの配置先は次のとおりです。保存場所が違う場合は各ローダーで選び直してください。
 
 | ローダー | ファイル例 | 配置先 |
 |---|---|---|
@@ -100,13 +120,33 @@ git clone https://github.com/ukr8b3g-cmyk/ComfyUI-Ideogram-46-Character-Sheet-De
 | Load CLIP · `ideogram4` | `qwen3vl_8b_int8_convrot.safetensors` | `models/text_encoders/` |
 | Load VAE | `flux2-vae.safetensors` | `models/vae/` |
 
-4. ComfyUIを再起動してブラウザーを再読み込みし、[サンプルワークフロー](<example_workflows/Ideogram 4.6 Character Sheet Designer.json>)をキャンバスにドロップします。自分で組む場合は **image → Ideogram 4.6** から **Ideogram 4.6 Character Sheet Designer** を追加します。
+4. ComfyUIを再起動してブラウザーを再読み込みします。Ideogramで直接生成する場合は[サンプルワークフロー](<example_workflows/Ideogram 4.6 Character Sheet Designer.json>)をキャンバスにドロップするか、**image → Ideogram 4.6** から **Ideogram 4.6 Character Sheet Designer** を追加します。他のバックエンドでは **image → Character Sheet** から **Universal Character Sheet Planner** を追加します。
 
-### 最初の1枚を作る
+### Ideogramで最初の1枚を作る
 
 1. 「画像を読み込む」で、キャラクター1体が正面を向いた鮮明な画像を選び、「キャラクター画像」に接続します。別角度や細部を補う参照画像を、さらに3枚まで追加できます。
 2. まずは **標準5ビュー・生成方式 Auto・Instruction JSON・12ステップ** で試します。画面上部に生成回数と配置画像の有無が表示されます。配置画像を使わない場合もプレビューで構図を確認できます。
 3. 実行するとサンプルではPNGが保存されます。ノードからは画像に加えて、生成に使ったプロンプトと画像の幅・高さも取り出せます。
+
+### 任意のモデルで使う
+
+**Universal Character Sheet Planner** はモデルに依存しない入口です。同じビジュアルエディターと配置計算を使いますが、`MODEL`、`CLIP`、`VAE`、ステップ数、スケジューラー、Ideogramの重みは不要です。メイン参照を `character_image` に接続すると、その画像は出力にもそのまま返るため、下流のバックエンドで画像順序を保ちやすくなります。
+
+| 出力 | 用途 |
+|---|---|
+| `guide_image` | マネキン配置ガイド。確認、ControlNet系の補助、外部ツールに使えます。 |
+| `panel_mask` | 黒地に白いパネル領域。マスク、インペイント、合成の実験用です。 |
+| `prompt` | 全ジョブのプロンプトを連結したもの。1ジョブに解決される場合はそのまま使えます。 |
+| `manifest_json` | canvasサイズ、パネル境界、参照順、生成領域、ジョブ別プロンプトを含む安定したJSON計画です。 |
+| `width` / `height` | 最終シートの寸法です。 |
+| `job_count` | Single pass、Grouped、Individual、Autoで選ばれた独立生成ジョブ数です。 |
+| `character_image` | メイン参照画像のパススルーです。 |
+
+生成したいパスごとに **Universal Character Sheet Job** を追加し、`manifest_json` を接続して `job_index` を選びます。プロンプト、シート内座標、サンプリング寸法をSDXL/Flux/Qwen/Ideogramなどのグラフで使えます。`reference_plan` が `image 1`、`image 2` の意味を決めるので、バックエンドへ参照画像を接続する順序も同じにしてください。
+
+最も移植性が高いのは **Natural language** です。JSON形式は構造化された編集指示を保持しますが、すべてのバックエンドで共通するプロンプト規格ではありません。基本的なグラフは、planner の `manifest_json` → 必要数の Job ノード、Job の `prompt` → バックエンドの positive text encoder、Job の `sample_width` / `sample_height` → latent/image サイズ入力、Job の `x` / `y` と領域寸法 → crop/composite ノードという構成です。Single pass なら、連結済みの `prompt` とシート全体の `width` / `height` だけで足りることが多いです。
+
+このノードが移植するのは配置とプロンプト計画です。キャラクター一貫性そのものは、バックエンド側の参照入力、IP-Adapter、LoRA、ControlNet、編集機能に依存します。Ideogram 4.6では、従来のノードがネイティブのサンプリンググラフへ自動展開するため、最も簡単な end-to-end の経路です。
 
 ### 全身の向きと左右差
 
@@ -144,6 +184,6 @@ RTX 5060 Ti 16 GB、ComfyUI 0.48.0、PyTorch 2.14.1+cu130、上記のINT8モデ�
 
 ### 更新とライセンス
 
-Gitで導入した場合はノードのフォルダーで `git pull --ff-only` を実行します。ZIPで導入した場合は旧フォルダーを新版と入れ替えます。重複がないことを確認し、ComfyUIを再起動してページを再読み込みしてください。
+Gitで導入した場合はノードのフォルダーで `git pull --ff-only` を実行します。重複がないことを確認し、ComfyUIを再起動してページを再読み込みしてください。
 
-コードと画像の扱いは [LICENSE](LICENSE) と [NOTICE](NOTICE.md)、モデルの利用条件は[配布元の規約](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy#license)をご確認ください。
+このフォークは [ukr8b3g-cmyk の Ideogram 4.6 designer](https://github.com/ukr8b3g-cmyk/ComfyUI-Ideogram-46-Character-Sheet-Designer) にモデル非依存の計画機能を追加したものです。コードと画像の扱いは [LICENSE](LICENSE) と [NOTICE](NOTICE.md)、モデルの利用条件は[配布元の規約](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy#license)をご確認ください。

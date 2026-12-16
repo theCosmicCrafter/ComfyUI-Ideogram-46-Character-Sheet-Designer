@@ -1,12 +1,12 @@
 [project]
-name = "comfyui-ideogram-46-character-sheet-designer"
-version = "0.10.1"
-description = "Multi-view character sheets with Ideogram 4.6 and native ComfyUI sampling"
+name = "comfyui-universal-character-sheet-designer"
+version = "0.11.0"
+description = "Multi-view character sheet planning for any ComfyUI backend, with native Ideogram 4.6 rendering"
 dependencies = []
 
 [project.urls]
-Repository = "https://github.com/ukr8b3g-cmyk/ComfyUI-Ideogram-46-Character-Sheet-Designer"
+Repository = "https://github.com/theCosmicCrafter/ComfyUI-Ideogram-46-Character-Sheet-Designer"
 
 [tool.comfy]
-DisplayName = "Ideogram 4.6 Character Sheet Designer"
-PublisherId = "ukr8b3g-cmyk"
+DisplayName = "Universal Character Sheet Designer"
+# Set PublisherId after creating this fork's publisher in the Comfy Registry.
