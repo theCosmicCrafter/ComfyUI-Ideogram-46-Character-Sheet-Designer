@@ -4,7 +4,7 @@ import {Reference13Controller, EXPRESSION_VIEW_IDS, effectiveViews, parseReferen
 const instances = new WeakMap();
 const textareaRecovery = new WeakMap();
 const pendingReinstall = new WeakMap();
-export const NODE_TYPE = 'Ideogram46CharacterSheetDesigner';
+export const NODE_TYPES = ['Ideogram46CharacterSheetDesigner', 'UniversalCharacterSheetPlanner'];
 
 // Keep the original widget slots for LiteGraph's positional workflow format.
 // Only the canvas order changes. Hidden and third-party widgets keep their slots.
@@ -51,7 +51,7 @@ function arrangeControls(node) {
 
 export function previewRequester(api, useLayoutImage, readStyle, readReferencePresence, options) {
   return async (raw, signal) => {
-    const response = await api.fetchApi('/ideogram46_sheet/preview', {
+    const response = await api.fetchApi('/character_sheet/preview', {
       method: 'POST', headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({state_json: raw, use_layout_image: useLayoutImage(), style: readStyle(), reference_presence: readReferencePresence(), ...options()}), signal,
     });
@@ -87,8 +87,8 @@ function fallback(node, original, app, reason) {
   const message = translations[getLocale(app)].fallback;
   if (original) { original.options ??= {}; original.options.tooltip = message; original.options.dynamicPrompts = false; }
   node.ig46sheetDesignerCompatibility = {graphical: false, reason, message};
-  console.warn(`[Ideogram 4.6 Character Sheet Designer] ${message}`, reason);
-  app?.extensionManager?.toast?.add?.({severity: 'warn', summary: 'Ideogram 4.6 Character Sheet Designer', detail: message, life: 12000});
+  console.warn(`[Character Sheet Designer] ${message}`, reason);
+  app?.extensionManager?.toast?.add?.({severity: 'warn', summary: 'Character Sheet Designer', detail: message, life: 12000});
   return null;
 }
 function removeVisualWidget(node, widget) {
@@ -202,7 +202,7 @@ export function installDesigner(node, app, api) {
     sync();
   } : null;
   try {
-    ui = createDesignerUI({controller, v13, imageNode, locale: language(), reference, multiReference, useLayoutImage, readStyle, writeStyle, compatibilityWarning: Boolean(node.graph && (typeof node.graph.beforeChange !== 'function' || typeof node.graph.afterChange !== 'function'))});
+    ui = createDesignerUI({controller, v13, imageNode, versionLabel: (node.comfyClass ?? node.type) === 'UniversalCharacterSheetPlanner' ? 'Universal planner' : 'Ideogram 4.6', locale: language(), reference, multiReference, useLayoutImage, readStyle, writeStyle, compatibilityWarning: Boolean(node.graph && (typeof node.graph.beforeChange !== 'function' || typeof node.graph.afterChange !== 'function'))});
     let name = 'ig46sheet_designer_ui', suffix = 1;
     while (node.widgets.some(candidate => candidate.name === name)) name = `ig46sheet_designer_ui_${suffix++}`;
     widget = node.addDOMWidget(name, 'IG46_SHEET_UI', ui.root, {
@@ -290,9 +290,9 @@ export function installDesigner(node, app, api) {
 export function getDesigner(node) { return instances.get(node); }
 export function createExtension(app, api) {
   return {
-    name: 'ideogram46.CharacterSheetDesigner',
+    name: 'universal.CharacterSheetDesigner',
     nodeCreated(node) {
-      if (node.comfyClass !== NODE_TYPE && node.type !== NODE_TYPE) return;
+      if (!NODE_TYPES.includes(node.comfyClass ?? node.type)) return;
       // ComfyUI also attaches the expanded sampler's transient canvas
       // widget to its parent. Keep this node's own layout as its only preview.
       node.hideOutputImages = true;

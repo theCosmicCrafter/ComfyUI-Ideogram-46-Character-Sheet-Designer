@@ -3,7 +3,8 @@ from .compiler import STATE_MAX_BYTES, StateValidationError, decode_json
 from .prompt import compile_sheet
 HTTP_MAX_BYTES = 3 * STATE_MAX_BYTES
 
-PREVIEW_PATH = '/ideogram46_sheet/preview'
+PREVIEW_PATH = '/character_sheet/preview'
+LEGACY_PREVIEW_PATH = '/ideogram46_sheet/preview'
 
 
 def compile_preview_request(body, *, max_resolution):
@@ -15,7 +16,7 @@ def compile_preview_request(body, *, max_resolution):
         raise StateValidationError('Preview must be valid UTF-8.', 'invalid_utf8') from exc
     envelope = decode_json(text, byte_limit=HTTP_MAX_BYTES)
     if type(envelope) is not dict or 'state_json' not in envelope or set(envelope)-{'state_json', 'use_layout_image', 'style', 'reference_presence', 'prompt_format', 'generation', 'layout_control'}:
-        raise StateValidationError('Invalid Ideogram preview request.', 'invalid_request')
+        raise StateValidationError('Invalid character sheet preview request.', 'invalid_request')
     return compile_sheet(**envelope, max_resolution=max_resolution)
 
 
@@ -57,5 +58,6 @@ def register_routes():
         return False
     if not getattr(instance, '_ig46_sheet_route_registered', False):
         instance.routes.post(PREVIEW_PATH)(preview)
+        instance.routes.post(LEGACY_PREVIEW_PATH)(preview)
         instance._ig46_sheet_route_registered = True
     return True
